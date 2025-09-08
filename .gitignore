@@ -1,0 +1,34 @@
+# Generated example project (scaffold output)
+booke/
+
+# Nix / direnv
+result*
+.direnv/
+
+# DFINITY / IC
+**/.dfx/
+
+# Rust
+**/target/
+
+# Node / JS
+**/node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Expo / React Native
+**/.expo/
+**/.expo-shared/
+web-build/
+
+# Env files (keep examples)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
