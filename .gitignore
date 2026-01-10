@@ -28,6 +28,9 @@ web-build/
 !.env.example
 !.env.*.example
 
+# Git worktrees
+.worktrees/
+
 # IDE / OS
 .vscode/
 .idea/
