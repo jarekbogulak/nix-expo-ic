@@ -4,14 +4,14 @@ Development environment and scaffolding for building Expo (React Native) apps wi
 
 This repo provides:
 
-- A Nix flake dev shell with Android SDK, JDK, CocoaPods, Rust (wasm), Node, pnpm, Watchman.
+- Two Nix flake dev shells: a lightweight default (Node, pnpm, Rust + wasm, dfx, Watchman) and a mobile shell with Android SDK, CocoaPods, and JDK 17.
 - A simple scaffolder (`setup.sh`) to generate a new IC mobile dApp.
 
 
 ## Contents
 
-- `flake.nix`: Nix dev shell for React Native + Expo on macOS (Android + iOS tooling).
-- `.envrc`: direnv settings to auto‑enter the flake shell and provide a dfx environment.
+- `flake.nix`: Nix dev shells for React Native + Expo on macOS (default + mobile tooling).
+- `.envrc`: direnv settings to auto‑enter the default flake shell (`use flake .#default`) and provide a dfx environment.
 - `setup.sh`: Script to scaffold a fresh IC mobile dApp (Rust canister + Expo app).
 - `<your-app>/`: A dApp you scaffold with `./setup.sh` (see below).
 
@@ -24,7 +24,7 @@ Choose one of the following setups:
   - Nix installed
   - direnv + nix‑direnv enabled for your shell
 
-- Without Nix:
+- Without Nix (manual setup only; `setup.sh` requires a Nix shell):
   - Node.js 18+
   - pnpm
   - DFINITY dfx
@@ -43,13 +43,19 @@ direnv allow
 ```
 
 This loads `.envrc`, which:
-- Enters the flake dev shell from `flake.nix` (`use flake .`).
-- Provides a dfx toolchain via the referenced nix environment.
+- Enters the default flake dev shell (`use flake .#default`).
+- Provides a dfx toolchain via the flake-provided toolchain.
 
 2) Open a development shell manually (optional; direnv usually does this automatically):
 
 ```
-nix develop
+nix develop .#default
+```
+
+Use the full mobile tooling shell when you need Android/iOS tooling:
+
+```
+nix develop .#mobile
 ```
 
 3) Scaffold a new dApp (see next section) and run it.
@@ -57,6 +63,8 @@ nix develop
 ## Scaffold And Run A New dApp
 
 Use the included scaffolder to create a fresh IC + Expo mobile dApp:
+
+Ensure you're in the default Nix shell (`direnv allow` or `nix develop .#default`) before running it:
 
 ```
 ./setup.sh
@@ -72,9 +80,10 @@ pnpm start
 What `pnpm start` does:
 - Starts a local replica (`dfx start`).
 - Builds and deploys the Rust canister, generates TypeScript declarations.
-- Syncs environment variables to `mobile/.env` with `EXPO_PUBLIC_*` keys.
 - Launches the Expo dev server.
 
+To refresh Expo environment variables after deploying, run `pnpm env:set`.
+To stop the local replica, run `pnpm dfx:stop`.
 
 The script sets up:
 - A Rust canister (`<name>_backend`), `dfx.json`, and workspace layout.
@@ -84,21 +93,21 @@ The script sets up:
 
 ## Nix Dev Shell Notes
 
-The dev shell defined in `flake.nix` includes:
-- Android SDK components (cmdline‑tools, platforms 33/34, build‑tools 34, emulator images)
-- JDK 17, CocoaPods + ios‑deploy (for iOS), Rust (stable + wasm32), Node, pnpm, Watchman
+The flake provides two shells:
+- Default shell: Node, pnpm, Rust (stable + wasm32), dfx, Watchman
+- Mobile shell: adds Android SDK components (cmdline‑tools, platforms 33/34, build‑tools 34, emulator images), CocoaPods, and JDK 17
 
-When the shell loads, it prints useful commands and sets `ANDROID_SDK_ROOT`, `JAVA_HOME`, etc. If Xcode is installed, it exposes iOS simulator commands.
+When the mobile shell loads, it prints useful commands and sets `ANDROID_SDK_ROOT`, `JAVA_HOME`, etc. If Xcode is installed, it exposes iOS simulator commands.
 
-You can disable Android or iOS support by editing the `allPackages` list in `flake.nix` and the corresponding shellHook hints.
+You can disable Android or iOS support by editing the `androidPackages`/`iosPackages` lists (or the combined `mobilePackages` list) in `flake.nix` and the corresponding shellHook hints.
 
 
 ## Repository Layout
 
 ```
 .
-├─ flake.nix            # Nix dev shell for macOS (Android + iOS)
-├─ .envrc               # direnv: enter flake shell and dfx env
+├─ flake.nix            # Nix dev shells for macOS (default + mobile)
+├─ .envrc               # direnv: enter default shell and dfx env
 ├─ setup.sh             # Scaffold a new IC + Expo mobile dApp
 └─ <your-app>/          # Example output of the scaffolder
 ```
